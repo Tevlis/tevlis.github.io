@@ -158,7 +158,25 @@
             <h3>TWO</h3>
           </div>
         </div>
-        <div class="player" aria-label="Lecteur audio TEVLIS ONE">          <div class="player-top"><div class="mono">TEVLIS / ONE — 19 TRACKS</div><div class="player-controls">
+        <div class="player" aria-label="Lecteur audio TEVLIS TWO" style="margin-bottom:90px">
+  <div class="player-top">
+    <div class="mono">TEVLIS / TWO — 13 TRACKS</div>
+    <div class="player-controls">
+      <button class="control" id="prevTwo" aria-label="Titre précédent">|◀</button>
+      <button class="control" id="playTwo" aria-label="Lecture ou pause">▶</button>
+      <button class="control" id="nextTwo" aria-label="Titre suivant">▶|</button>
+    </div>
+  </div>
+  <p class="now-playing" id="nowPlayingTwo">Choisir un morceau</p>
+  <audio id="audioTwo" preload="none" controlslist="nodownload noplaybackrate" playsinline></audio>
+  <input class="seek" id="seekTwo" type="range" min="0" max="1000" value="0" aria-label="Position dans le morceau">
+  <div class="time-row">
+    <span id="elapsedTwo">0:00</span>
+    <span id="durationTwo">0:00</span>
+  </div>
+  <ol class="track-list" id="trackListTwo"></ol>
+  <p class="no-download">Écoute directe sur le site. Aucun bouton de téléchargement n'est proposé.</p>
+</div>        <div class="player" aria-label="Lecteur audio TEVLIS ONE">          <div class="player-top"><div class="mono">TEVLIS / ONE — 19 TRACKS</div><div class="player-controls">
             <button class="control" id="prev" aria-label="Titre précédent">|◀</button><button class="control" id="play" aria-label="Lecture ou pause">▶</button><button class="control" id="next" aria-label="Titre suivant">▶|</button>
           </div></div>
           <p class="now-playing" id="nowPlaying">Choisir un morceau</p>
@@ -243,6 +261,123 @@
     lyricsModal.addEventListener('click',e=>{if(e.target===lyricsModal)closeLyrics()});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lyricsModal.classList.contains('open'))closeLyrics()});
     render();
-  </script>
+        // TEVLIS TWO — lecteur indépendant
+    (() => {
+      const tracksTwo = [
+        {title:"DAYLIGHT RUNNING",src:"assets/audio-two/01 - Daylight Running.mp3"},
+        {title:"PFFF",src:"assets/audio-two/02 - Pfff.mp3"},
+        {title:"ROBOTS AT THE BALL",src:"assets/audio-two/03 - Robots at the Bal.mp3"},
+        {title:"SATURDAY NIGHT, SOUSAPHONE HEART",src:"assets/audio-two/04 - Saturday Night, Sousaphone Heart.mp3"},
+        {title:"SLOW GOLD",src:"assets/audio-two/05 - Slow gold.mp3"},
+        {title:"THE LAST BUS TO NOWHERE",src:"assets/audio-two/06 - The Last Bus to Nowhere.mp3"},
+        {title:"THE CIRCLE KEEPS TURNING",src:"assets/audio-two/07 - The circle keeps turning.mp3"},
+        {title:"THE DEPARTMENT OF LOST THINGS",src:"assets/audio-two/08 - the Department of Lost Things.mp3"},
+        {title:"THE SATELLITES ARE MADE OF TIN",src:"assets/audio-two/09 - THE SATELLITES ARE MADE OF TIN.mp3"},
+        {title:"THE DAYS DISAPPEAR",src:"assets/audio-two/10 - THE DAYS DISAPPEAR.mp3"},
+        {title:"THE HANDS KEEP TURNING",src:"assets/audio-two/11 - The Hands Keep Turning.mp3"},
+        {title:"THE FASTER THE HANDS GO ROUND",src:"assets/audio-two/12 - The Faster The Hands Go Round.mp3"},
+        {title:"QUATRE VENTS",src:"assets/audio-two/13 - Quatre vents.mp3"}
+      ];
+
+      const audioTwo = document.getElementById('audioTwo');
+      const listTwo = document.getElementById('trackListTwo');
+      const playTwo = document.getElementById('playTwo');
+      const nowTwo = document.getElementById('nowPlayingTwo');
+      const seekTwo = document.getElementById('seekTwo');
+      const elapsedTwo = document.getElementById('elapsedTwo');
+      const durationTwo = document.getElementById('durationTwo');
+
+      const audioOne = document.getElementById('audio');
+      let currentTwo = -1;
+
+      const formatTwo = n => {
+        if (!Number.isFinite(n)) return '0:00';
+        return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
+      };
+
+      function renderTwo() {
+        listTwo.innerHTML = '';
+        tracksTwo.forEach((track,i) => {
+          const li = document.createElement('li');
+          li.className = 'track' + (i === currentTwo ? ' active' : '');
+
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = String(i+1).padStart(2,'0');
+          button.setAttribute('aria-label','Écouter '+track.title);
+          button.onclick = () => loadTwo(i,true);
+
+          const name = document.createElement('span');
+          name.className = 'track-name';
+          name.textContent = track.title;
+
+          li.append(button,name);
+          listTwo.append(li);
+        });
+      }
+
+      function loadTwo(i,autoplay) {
+        if (i < 0 || i >= tracksTwo.length) return;
+        currentTwo = i;
+        audioTwo.src = tracksTwo[i].src;
+        nowTwo.textContent = String(i+1).padStart(2,'0')+' / 13 — '+tracksTwo[i].title;
+        seekTwo.value = 0;
+        elapsedTwo.textContent = '0:00';
+        durationTwo.textContent = '0:00';
+        renderTwo();
+        if (autoplay) audioTwo.play().catch(()=>{});
+      }
+
+      playTwo.onclick = () => {
+        if (currentTwo < 0) {
+          loadTwo(0,false);
+        }
+        if (audioTwo.paused) audioTwo.play().catch(()=>{});
+        else audioTwo.pause();
+      };
+
+      document.getElementById('prevTwo').onclick = () => {
+        loadTwo(currentTwo <= 0 ? tracksTwo.length-1 : currentTwo-1,true);
+      };
+
+      document.getElementById('nextTwo').onclick = () => {
+        loadTwo((currentTwo+1)%tracksTwo.length,true);
+      };
+
+      audioTwo.onplay = () => {
+        playTwo.textContent = 'Ⅱ';
+        audioOne.pause();
+      };
+
+      audioTwo.onpause = () => {
+        playTwo.textContent = '▶';
+      };
+
+      audioTwo.onended = () => {
+        loadTwo((currentTwo+1)%tracksTwo.length,true);
+      };
+
+      audioTwo.ontimeupdate = () => {
+        if (audioTwo.duration) {
+          seekTwo.value = Math.round(audioTwo.currentTime/audioTwo.duration*1000);
+          elapsedTwo.textContent = formatTwo(audioTwo.currentTime);
+          durationTwo.textContent = formatTwo(audioTwo.duration);
+        }
+      };
+
+      audioTwo.onloadedmetadata = () => {
+        durationTwo.textContent = formatTwo(audioTwo.duration);
+      };
+
+      seekTwo.oninput = () => {
+        if (audioTwo.duration) {
+          audioTwo.currentTime = seekTwo.value/1000*audioTwo.duration;
+        }
+      };
+
+      audioOne.addEventListener('play', () => audioTwo.pause());
+
+      renderTwo();
+    })();  </script>
 </body>
 </html>
