@@ -162,7 +162,7 @@
         </div>
         <div class="player" aria-label="Lecteur audio TEVLIS TWO" style="margin-bottom:90px">
   <div class="player-top">
-    <div class="mono">TEVLIS / TWO — 13 TRACKS</div>
+    <div class="mono">TEVLIS / TWO — 16 TRACKS</div>
     <div class="player-controls">
       <button class="control" id="prevTwo" aria-label="Titre précédent">|◀</button>
       <button class="control" id="playTwo" aria-label="Lecture ou pause">▶</button>
@@ -267,10 +267,11 @@
     (() => {
       const tracksTwo = [
         {title:"DAYLIGHT RUNNING",src:"assets/audio-two/01 - Daylight Running.mp3"},
-        {title:"PFFF",src:"assets/audio-two/02 - Pfff.mp3"},
-        {title:"ROBOTS AT THE BALL",src:"assets/audio-two/03 - Robots at the Bal.mp3"},
-        {title:"SATURDAY NIGHT, SOUSAPHONE HEART",src:"assets/audio-two/04 - Saturday Night, Sousaphone Heart.mp3"},
+        {title:"BLACK VELVET ANIMAL",src:null},
+        {title:"WHISTLE ME HOME",src:null},
+        {title:"MARCHING BAND IN MY HEAD",src:null},
         {title:"SLOW GOLD",src:"assets/audio-two/05 - Slow gold.mp3"},
+        {title:"PFFF",src:"assets/audio-two/02 - Pfff.mp3"},
         {title:"THE LAST BUS TO NOWHERE",src:"assets/audio-two/06 - The Last Bus to Nowhere.mp3"},
         {title:"THE CIRCLE KEEPS TURNING",src:"assets/audio-two/07 - The circle keeps turning.mp3"},
         {title:"THE DEPARTMENT OF LOST THINGS",src:"assets/audio-two/08 - the Department of Lost Things.mp3"},
@@ -278,6 +279,8 @@
         {title:"THE DAYS DISAPPEAR",src:"assets/audio-two/10 - THE DAYS DISAPPEAR.mp3"},
         {title:"THE HANDS KEEP TURNING",src:"assets/audio-two/11 - The Hands Keep Turning.mp3"},
         {title:"THE FASTER THE HANDS GO ROUND",src:"assets/audio-two/12 - The Faster The Hands Go Round.mp3"},
+        {title:"ROBOTS AT THE BALL",src:"assets/audio-two/03 - Robots at the Bal.mp3"},
+        {title:"SATURDAY NIGHT, SOUSAPHONE HEART",src:"assets/audio-two/04 - Saturday Night, Sousaphone Heart.mp3"},
         {title:"QUATRE VENTS",src:"assets/audio-two/13 - Quatre vents.mp3"}
       ];
 
@@ -306,12 +309,19 @@
           const button = document.createElement('button');
           button.type = 'button';
           button.textContent = String(i+1).padStart(2,'0');
-          button.setAttribute('aria-label','Écouter '+track.title);
+          button.setAttribute('aria-label', track.src ? 'Écouter '+track.title : track.title+' — fichier audio à ajouter');
+          button.disabled = !track.src;
           button.onclick = () => loadTwo(i,true);
 
           const name = document.createElement('span');
           name.className = 'track-name';
           name.textContent = track.title;
+          if (!track.src) {
+            const status = document.createElement('span');
+            status.className = 'track-status';
+            status.textContent = 'AUDIO À AJOUTER';
+            name.appendChild(status);
+          }
 
           li.append(button,name);
           listTwo.append(li);
@@ -319,10 +329,10 @@
       }
 
       function loadTwo(i,autoplay) {
-        if (i < 0 || i >= tracksTwo.length) return;
+        if (i < 0 || i >= tracksTwo.length || !tracksTwo[i].src) return;
         currentTwo = i;
         audioTwo.src = tracksTwo[i].src;
-        nowTwo.textContent = String(i+1).padStart(2,'0')+' / 13 — '+tracksTwo[i].title;
+        nowTwo.textContent = String(i+1).padStart(2,'0')+' / '+tracksTwo.length+' — '+tracksTwo[i].title;
         seekTwo.value = 0;
         elapsedTwo.textContent = '0:00';
         durationTwo.textContent = '0:00';
@@ -330,21 +340,24 @@
         if (autoplay) audioTwo.play().catch(()=>{});
       }
 
-      playTwo.onclick = () => {
-        if (currentTwo < 0) {
-          loadTwo(0,false);
+      function moveTwo(direction, autoplay) {
+        for (let step = 1; step <= tracksTwo.length; step++) {
+          const index = (currentTwo + direction * step + tracksTwo.length * 2) % tracksTwo.length;
+          if (tracksTwo[index].src) {
+            loadTwo(index,autoplay);
+            return;
+          }
         }
+      }
+
+      playTwo.onclick = () => {
+        if (currentTwo < 0) moveTwo(1,false);
         if (audioTwo.paused) audioTwo.play().catch(()=>{});
         else audioTwo.pause();
       };
 
-      document.getElementById('prevTwo').onclick = () => {
-        loadTwo(currentTwo <= 0 ? tracksTwo.length-1 : currentTwo-1,true);
-      };
-
-      document.getElementById('nextTwo').onclick = () => {
-        loadTwo((currentTwo+1)%tracksTwo.length,true);
-      };
+      document.getElementById('prevTwo').onclick = () => moveTwo(-1,true);
+      document.getElementById('nextTwo').onclick = () => moveTwo(1,true);
 
       audioTwo.onplay = () => {
         playTwo.textContent = 'Ⅱ';
@@ -355,9 +368,7 @@
         playTwo.textContent = '▶';
       };
 
-      audioTwo.onended = () => {
-        loadTwo((currentTwo+1)%tracksTwo.length,true);
-      };
+      audioTwo.onended = () => moveTwo(1,true);
 
       audioTwo.ontimeupdate = () => {
         if (audioTwo.duration) {
