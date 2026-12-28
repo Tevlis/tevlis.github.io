@@ -150,6 +150,18 @@
             <div class="meta mono"><span>TEVLIS</span><span>ALBUM</span><span>INDEPENDENT</span></div>
             <a class="text-link" href="#playerOne">19 TRACKS / LISTEN HERE</a>
           </div>
+        <div class="player" id="playerOne" aria-label="Lecteur audio TEVLIS ONE">          <div class="player-top"><div class="mono">TEVLIS / ONE — 19 TRACKS</div><div class="player-controls">
+            <button class="control" id="prev" aria-label="Titre précédent">|◀</button><button class="control" id="play" aria-label="Lecture ou pause">▶</button><button class="control" id="next" aria-label="Titre suivant">▶|</button>
+          </div></div>
+          <p class="now-playing" id="nowPlaying">Choisir un morceau</p>
+          <audio id="audio" preload="none" controlslist="nodownload noplaybackrate" playsinline></audio>
+          <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Position dans le morceau">
+          <div class="time-row"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+          <ol class="track-list" id="trackList"></ol>
+          <div class="seven-line"><img src="assets/seven-line.jpg" alt="Seven, le chat, assis sur la ligne"></div>
+          <p class="no-download">Écoute directe sur le site. Aucun bouton de téléchargement n'est proposé.</p>
+        </div>
+
         </div>
         <div class="release" style="margin-top:90px;padding-top:70px;border-top:1px solid var(--line)">
           <div class="cover" style="background-image:url('assets/TEVLIS-TWO.jpg')" role="img" aria-label="Pochette de l'album TWO"></div>
@@ -201,17 +213,6 @@
           <input class="seek" id="seekThree" type="range" min="0" max="1000" value="0" aria-label="Position dans le morceau">
           <div class="time-row"><span id="elapsedThree">0:00</span><span id="durationThree">0:00</span></div>
           <ol class="track-list" id="trackListThree"></ol>
-          <p class="no-download">Écoute directe sur le site. Aucun bouton de téléchargement n'est proposé.</p>
-        </div>
-        <div class="player" id="playerOne" aria-label="Lecteur audio TEVLIS ONE">          <div class="player-top"><div class="mono">TEVLIS / ONE — 19 TRACKS</div><div class="player-controls">
-            <button class="control" id="prev" aria-label="Titre précédent">|◀</button><button class="control" id="play" aria-label="Lecture ou pause">▶</button><button class="control" id="next" aria-label="Titre suivant">▶|</button>
-          </div></div>
-          <p class="now-playing" id="nowPlaying">Choisir un morceau</p>
-          <audio id="audio" preload="none" controlslist="nodownload noplaybackrate" playsinline></audio>
-          <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Position dans le morceau">
-          <div class="time-row"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
-          <ol class="track-list" id="trackList"></ol>
-          <div class="seven-line"><img src="assets/seven-line.jpg" alt="Seven, le chat, assis sur la ligne"></div>
           <p class="no-download">Écoute directe sur le site. Aucun bouton de téléchargement n'est proposé.</p>
         </div>
       </section>
